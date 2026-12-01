@@ -50,7 +50,8 @@ export default function Result({ diagnosis: d, data, city, onRestart, onEdit }: 
   const [line, setLine] = useState(0);
   const [sharing, setSharing] = useState(false);
   const therapists = useMemo(() => recommendTherapists(d.primary, d.secondary, city || undefined), [d, city]);
-  const artists = useMemo(() => data.topArtists.filter((a) => findArtist(a)).slice(0, 2), [data]);
+  const niche = d.primary === 'niche';
+  const artists = useMemo(() => (niche ? d.unrecognized : data.topArtists.filter((a) => findArtist(a))).slice(0, 2), [data, d, niche]);
   const score = useCountUp(Math.round(d.confidence * 100), revealed);
 
   const topText = isLightColor(cond.color) ? '#141414' : '#ffffff';
@@ -140,7 +141,9 @@ export default function Result({ diagnosis: d, data, city, onRestart, onEdit }: 
             <h2 className="h2">Therapists who <em className="serif">get it.</em></h2>
           </div>
           <p className="lede small">
-            Picked for {cond.short.toLowerCase()}{city ? ` near ${city}` : ''}. They usually work with {cond.treatments.slice(0, 2).join(' and ')}.
+            {niche
+              ? <>Therapy won't cut it. Here are psychiatrists{city ? ` near ${city}` : ''} who might have heard of your artists.</>
+              : <>Picked for {cond.short.toLowerCase()}{city ? ` near ${city}` : ''}. They usually work with {cond.treatments.slice(0, 2).join(' and ')}.</>}
           </p>
         </div>
         <div className="t-grid">
@@ -155,9 +158,13 @@ export default function Result({ diagnosis: d, data, city, onRestart, onEdit }: 
             <h3>Wait, is this real?</h3>
             <Mascot className="mascot-mini" mood="think" />
           </summary>
-          <p>
-            No. Music taste can't diagnose anything. But {cond.short.toLowerCase()} is real: {cond.clinical.charAt(0).toLowerCase() + cond.clinical.slice(1)}
-          </p>
+          {niche ? (
+            <p>No. {cond.clinical} If you typed them in, double-check the spelling, or add a few artists we'd know.</p>
+          ) : (
+            <p>
+              No. Music taste can't diagnose anything. But {cond.short.toLowerCase()} is real: {cond.clinical.charAt(0).toLowerCase() + cond.clinical.slice(1)}
+            </p>
+          )}
           <p className="fine">If this actually sounds like you, talking to someone helps. That's what the people above are for.</p>
         </details>
       </section>

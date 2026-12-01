@@ -19,6 +19,8 @@ export const TUNING = {
   MOOD_SWING_MULTIPLIER: 2.2,
   /** Minutes listened above this adds insomnia points. */
   HEAVY_LISTENER_MINUTES: 60000,
+  /** More than this share of your top artists unknown to us ⇒ "too underground" instead of a diagnosis. */
+  NICHE_UNKNOWN_SHARE: 0.5,
 };
 
 /** Condition profile of a set of genres: the average of their weights. */
@@ -122,6 +124,10 @@ export function diagnose(data: WrappedData): Diagnosis {
     moodSwing = { sadArtist: top(sadEntries, 'sadW'), hypeArtist: top(hypeEntries, 'hypeW'), sadShare, hypeShare };
   }
 
+  const nothingScored = CONDITION_IDS.every((c) => scores[c] === 0);
+  const mostlyUnknown = data.topArtists.length > 0 && unrecognized.length / data.topArtists.length > TUNING.NICHE_UNKNOWN_SHARE;
+  if (unrecognized.length > 0 && (nothingScored || mostlyUnknown)) return nicheDiagnosis(scores, recognized, unrecognized);
+
   const total = CONDITION_IDS.reduce((a, c) => a + scores[c], 0) || 1;
   const percentages = Object.fromEntries(CONDITION_IDS.map((c) => [c, scores[c] / total])) as Scores;
   const ranked = [...CONDITION_IDS].sort((a, b) => scores[b] - scores[a]);
@@ -151,6 +157,27 @@ export function diagnose(data: WrappedData): Diagnosis {
     headline: buildHeadline(primary, evidence, moodSwing),
     evidence,
     moodSwing,
+    recognized,
+    unrecognized,
+  };
+}
+
+/** We don't know enough of their artists to judge, so they're too underground for therapy. */
+function nicheDiagnosis(scores: Scores, recognized: string[], unrecognized: string[]): Diagnosis {
+  const percentages = emptyScores();
+  percentages.niche = 1;
+  const named = unrecognized.slice(0, 3);
+  const list = named.length > 1 ? `${named.slice(0, -1).join(', ')} or ${named[named.length - 1]}` : named[0];
+  return {
+    scores,
+    percentages,
+    ranked: ['niche', ...CONDITION_IDS.filter((c) => c !== 'niche')],
+    primary: 'niche',
+    secondary: [],
+    severity: 'Beyond help',
+    confidence: 1,
+    headline: `We've never heard of ${list}, and we've heard of everyone. ${CONDITION_BY_ID.niche.musicTell}`,
+    evidence: [],
     recognized,
     unrecognized,
   };

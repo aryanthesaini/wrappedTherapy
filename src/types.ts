@@ -9,7 +9,8 @@ export type ConditionId =
   | 'schizophrenia'
   | 'insomnia'
   | 'seasonal'
-  | 'mania';
+  | 'narcissism'
+  | 'niche';
 
 export type Scores = Record<ConditionId, number>;
 

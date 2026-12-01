@@ -256,6 +256,8 @@ export function extractWrapped(lines: OcrLine[], fallbackPlatform: Platform): Pa
     };
   }
   if (known === 0 && songArtists === 0) {
+    // A clean, numbered top-artists list where we just don't know anyone: too underground, not unreadable.
+    if (meanConfidence >= 60 && unknown.length >= 3) return { ok: true, data, diag };
     if (meanConfidence < 45) {
       return { ok: false, kind: 'unreadable', title: 'We can\'t read this one.', message: 'The text is too stylised or blurry for us. Try a different card, or type your artists in.', partial: data, diag };
     }

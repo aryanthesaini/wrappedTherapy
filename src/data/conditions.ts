@@ -132,17 +132,31 @@ export const CONDITIONS: Condition[] = [
     treatments: ['CBT', 'Light Therapy Guidance', 'Behavioral Activation'],
   },
   {
-    id: 'mania',
-    tagline: 'Unstoppable. Allegedly.',
-    name: 'Manic Episode',
-    short: 'Mania',
-    emoji: '🚀',
+    id: 'narcissism',
+    tagline: 'Main character. Allegedly.',
+    name: 'Narcissistic Personality Traits',
+    short: 'Borderline Narcissism',
+    emoji: '🪞',
     color: '#eab308',
     clinical:
-      'A distinct period of unusually elevated, expansive or irritable mood with increased energy, lasting at least four days. Milder than full mania, and often part of bipolar disorder.',
-    symptoms: ['Inflated self-esteem or grandiosity', 'Decreased need for sleep', 'Racing thoughts, talking fast', 'Impulsive spending or risk-taking', 'Unusually high energy'],
+      'A long-standing pattern of grandiosity, a constant need for admiration and a lack of empathy. At its fullest it\'s diagnosed as Narcissistic Personality Disorder (NPD), but plenty of people just have some of the traits.',
+    symptoms: ['Inflated sense of self-importance', 'Needing constant admiration', 'Fantasies of success, power or fame', 'Sense of entitlement', 'Trouble empathising with others'],
     musicTell: 'Every song is about being rich, unstoppable and on top of the world, and lately you\'ve started believing it\'s about you.',
-    treatments: ['Psychoeducation', 'Mood Monitoring', 'CBT'],
+    treatments: ['Psychodynamic Therapy', 'Schema Therapy', 'CBT'],
+  },
+  {
+    // Not scored from genres: the engine picks it when we don't know most of your artists.
+    id: 'niche',
+    tagline: 'You don\'t need therapy. You need psychiatry.',
+    name: 'Terminally Underground',
+    short: 'Too Underground',
+    emoji: '🕳️',
+    color: '#7c3aed',
+    clinical:
+      'Not a condition. It just means we hadn\'t heard of most of your artists, so there was nothing for Dr. Playlist to judge.',
+    symptoms: ['Saying "you probably haven\'t heard of them"', 'Fewer than 400 monthly listeners per artist', 'Bandcamp tabs open'],
+    musicTell: 'Your music taste is so niche and underground that therapy can\'t help you. You need a psychiatrist.',
+    treatments: ['Psychiatry', 'Mainstream Exposure Therapy'],
   },
 ];
 

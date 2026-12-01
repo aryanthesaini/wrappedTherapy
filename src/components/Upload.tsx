@@ -3,7 +3,7 @@ import { Equalizer, FloatingNotes, Mascot, Squiggle, Vinyl } from './Doodles';
 
 const MARQUEE = [
   'arijit singh → depression 🌧️',
-  'karan aujla → mania 🚀',
+  'karan aujla → borderline narcissism 🪞',
   'arijit + aujla → bipolar 🎢',
   'the weeknd → insomnia 🌙',
   'pink floyd → the reverb is talking 🌌',
@@ -11,7 +11,7 @@ const MARQUEE = [
   'taylor swift → a bridge about one person 💔',
   'prateek kuhad → social anxiety 🎧',
   'jagjit singh → 3 am ghazals 🥃',
-  'seedhe maut → mania 🚀',
+  'seedhe maut → borderline narcissism 🪞',
 ];
 
 interface Props {

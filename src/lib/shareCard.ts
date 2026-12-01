@@ -327,7 +327,7 @@ export async function renderShareCard(d: Diagnosis, data: WrappedData, therapist
     cond,
     accent: cond.color,
     top: d.ranked.filter((id) => d.percentages[id] >= 0.01).slice(0, 3),
-    artists: data.topArtists.filter((a) => findArtist(a)).slice(0, 2),
+    artists: (d.primary === 'niche' ? d.unrecognized : data.topArtists.filter((a) => findArtist(a))).slice(0, 2),
     host: location.host || 'wrappedtherapy',
   };
   drawOptionF(c, therapists);

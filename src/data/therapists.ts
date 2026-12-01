@@ -818,7 +818,7 @@ export const THERAPISTS: Therapist[] = [
     name: 'Dr. Anjali Nagpal',
     title: 'Psychiatrist',
     city: 'Delhi',
-    specialties: ['depression', 'bipolar', 'schizophrenia', 'ocd', 'insomnia', 'mania'],
+    specialties: ['depression', 'bipolar', 'schizophrenia', 'ocd', 'insomnia', 'narcissism'],
     modalities: ['Pharmacotherapy', 'CBT', 'Psychoeducation'],
     mode: 'Hybrid',
     languages: ['English', 'Hindi'],
@@ -833,7 +833,7 @@ export const THERAPISTS: Therapist[] = [
     name: 'Dr. Bhagwat N Rajput',
     title: 'Psychiatrist',
     city: 'Delhi',
-    specialties: ['depression', 'bipolar', 'schizophrenia', 'ocd', 'adhd', 'insomnia', 'mania'],
+    specialties: ['depression', 'bipolar', 'schizophrenia', 'ocd', 'adhd', 'insomnia', 'narcissism'],
     modalities: ['Pharmacotherapy', 'CBT', 'Psychoeducation'],
     mode: 'Hybrid',
     languages: ['English', 'Hindi'],
@@ -848,7 +848,7 @@ export const THERAPISTS: Therapist[] = [
     name: 'Dr. Rahul Ghadge',
     title: 'Psychiatrist',
     city: 'Mumbai',
-    specialties: ['depression', 'bipolar', 'schizophrenia', 'ocd', 'adhd', 'insomnia', 'mania'],
+    specialties: ['depression', 'bipolar', 'schizophrenia', 'ocd', 'adhd', 'insomnia', 'narcissism'],
     modalities: ['Pharmacotherapy', 'Psychoeducation'],
     mode: 'In-person',
     languages: ['English', 'Hindi', 'Marathi'],
@@ -878,7 +878,7 @@ export const THERAPISTS: Therapist[] = [
     name: 'Dr. Kiran Kumar PK',
     title: 'Psychiatrist',
     city: 'Bengaluru',
-    specialties: ['depression', 'bipolar', 'schizophrenia', 'ocd', 'adhd', 'insomnia', 'mania'],
+    specialties: ['depression', 'bipolar', 'schizophrenia', 'ocd', 'adhd', 'insomnia', 'narcissism'],
     modalities: ['Pharmacotherapy', 'Psychoeducation', 'CBT'],
     mode: 'In-person',
     languages: ['English', 'Hindi', 'Kannada'],
@@ -1151,7 +1151,10 @@ export function recommendTherapists(
     if (city && t.mode !== 'In-person') s += 1;
     return s + (t.experienceYears / 10);
   };
-  return THERAPISTS.filter((t) => t.specialties.includes(primary))
+  // Too underground for therapy: send them to a psychiatrist.
+  const pool = primary === 'niche' ? THERAPISTS.filter((t) => t.title === 'Psychiatrist') : THERAPISTS.filter((t) => t.specialties.includes(primary));
+  if (primary === 'niche') return pool.sort((a, b) => (city ? +(b.city === city) - +(a.city === city) : 0) || b.experienceYears - a.experienceYears).slice(0, limit);
+  return pool
     .sort((a, b) => score(b) - score(a))
     .slice(0, limit);
 }
