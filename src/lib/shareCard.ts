@@ -125,7 +125,7 @@ function drawOptionF({ ctx, d, data, accent, cond, top, artists, host }: Ctx, th
   // Diagnosis label
   ctx.font = `500 27px ${BODY}`;
   ctx.fillStyle = topFg65;
-  ctx.fillText('Dr. Playlist diagnoses you with', PAD, 510);
+  ctx.fillText('Your music taste says you might be suffering from…', PAD, 510);
 
   // Condition name — scaled to fit the full available width
   const namePx = fitFont(ctx, cond.short, (p) => `900 ${p}px ${DISPLAY}`, W - PAD * 2, 165, 48);

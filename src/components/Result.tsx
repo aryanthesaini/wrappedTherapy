@@ -97,7 +97,7 @@ export default function Result({ diagnosis: d, data, city, onRestart, onEdit }: 
 
             {/* Diagnosis */}
             <div className="rx-dx">
-              <span className="rx-label">Dr. Playlist diagnoses you with</span>
+              <span className="rx-label">Your music taste says you might be suffering from…</span>
               <h1 className="rx-condition">{cond.short}</h1>
               <p className="rx-tagline">"{cond.tagline}"</p>
             </div>
