@@ -21,6 +21,26 @@ export const TUNING = {
   HEAVY_LISTENER_MINUTES: 60000,
   /** More than this share of your top artists unknown to us ⇒ "too underground" instead of a diagnosis. */
   NICHE_UNKNOWN_SHARE: 0.5,
+  /** 0 = raw scores, 1 = fully divide out the population baseline (every condition equally likely overall). */
+  BALANCE: 1,
+  /** Raw shares are raised to this power first. <1 squashes one-genre listeners (all hip-hop ⇒ always narcissism) so runners-up get a shot. */
+  FLATTEN: 0.5,
+  /** Std-dev of the log-normal per-condition nudge. Higher = more random, lower = more music-driven. */
+  JITTER: 0.5,
+};
+
+/** Conditions that come from the music. `niche` is a fallback the engine picks, never scored. */
+export const SCORED = CONDITION_IDS.filter((c) => c !== 'niche');
+
+/**
+ * Per-condition divisor, fitted on a simulated population so every scored condition comes out as
+ * the diagnosis roughly equally often. Regenerate with `npm run calibrate` after changing genres,
+ * artists or the tunables above.
+ */
+// prettier-ignore
+export const BASELINE: Scores = {
+  depression: 0.131, bipolar: 0.158, anxiety: 0.082, social_anxiety: 0.052, ocd: 0.062, adhd: 0.093,
+  bpd: 0.121, schizophrenia: 0.046, insomnia: 0.094, seasonal: 0.066, narcissism: 0.094, niche: 1,
 };
 
 /** Condition profile of a set of genres: the average of their weights. */
@@ -41,15 +61,17 @@ const mood = (genres: string[]) => {
 };
 
 const SEVERITY = [
-  { min: 0.55, label: 'Very strong' },
-  { min: 0.4, label: 'Strong' },
-  { min: 0.25, label: 'Moderate' },
+  { min: 0.33, label: 'Very strong' },
+  { min: 0.26, label: 'Strong' },
+  { min: 0.2, label: 'Moderate' },
   { min: 0, label: 'Mild' },
 ];
 
-export function diagnose(data: WrappedData): Diagnosis {
+type Entry = { artist: Artist; weight: number; sadW: number; hypeW: number; scores: Scores };
+
+/** Raw music → condition points, before population balancing and jitter. */
+export function scoreWrapped(data: WrappedData) {
   const scores = emptyScores();
-  type Entry = { artist: Artist; weight: number; sadW: number; hypeW: number; scores: Scores };
   const contributions = new Map<string, Entry>();
   const recognized: string[] = [];
   const unrecognized: string[] = [];
@@ -124,13 +146,51 @@ export function diagnose(data: WrappedData): Diagnosis {
     moodSwing = { sadArtist: top(sadEntries, 'sadW'), hypeArtist: top(hypeEntries, 'hypeW'), sadShare, hypeShare };
   }
 
+  return { scores, entries, moodSwing, recognized, unrecognized };
+}
+
+/** Each condition's share of a raw score, normalised to sum to 1. */
+export function shares(scores: Scores): Scores {
+  const total = CONDITION_IDS.reduce((a, c) => a + scores[c], 0) || 1;
+  return Object.fromEntries(CONDITION_IDS.map((c) => [c, scores[c] / total])) as Scores;
+}
+
+/** Deterministic PRNG seeded from the Wrapped itself: same screenshot ⇒ same diagnosis. */
+export function seededRandom(data: WrappedData) {
+  const key = [...data.topArtists, ...data.topSongs.map((s) => s.title), data.topGenre ?? ''].join('|').toLowerCase();
+  let h = 2166136261;
+  for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619);
+  return () => {
+    h = (h + 0x6d2b79f5) | 0;
+    let t = Math.imul(h ^ (h >>> 15), 1 | h);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/**
+ * Rebalance raw shares against the calibrated BASELINE so broad conditions (BPD sits in half the
+ * genres, bipolar fires for any mixed playlist) don't win by default, then add a per-Wrapped nudge
+ * so people with similar taste still land on different results.
+ */
+export function balance(raw: Scores, rand: () => number): Scores {
+  const out = emptyScores();
+  for (const c of SCORED) {
+    const gauss = Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(2 * Math.PI * rand());
+    out[c] = (raw[c] ** TUNING.FLATTEN / BASELINE[c] ** TUNING.BALANCE) * Math.exp(TUNING.JITTER * gauss);
+  }
+  return shares(out);
+}
+
+export function diagnose(data: WrappedData): Diagnosis {
+  const { scores, entries, moodSwing, recognized, unrecognized } = scoreWrapped(data);
+
   const nothingScored = CONDITION_IDS.every((c) => scores[c] === 0);
   const mostlyUnknown = data.topArtists.length > 0 && unrecognized.length / data.topArtists.length > TUNING.NICHE_UNKNOWN_SHARE;
   if (unrecognized.length > 0 && (nothingScored || mostlyUnknown)) return nicheDiagnosis(scores, recognized, unrecognized);
 
-  const total = CONDITION_IDS.reduce((a, c) => a + scores[c], 0) || 1;
-  const percentages = Object.fromEntries(CONDITION_IDS.map((c) => [c, scores[c] / total])) as Scores;
-  const ranked = [...CONDITION_IDS].sort((a, b) => scores[b] - scores[a]);
+  const percentages = balance(shares(scores), seededRandom(data));
+  const ranked = [...CONDITION_IDS].sort((a, b) => percentages[b] - percentages[a]);
   const primary = ranked[0];
   const secondary = ranked.slice(1, 3).filter((c) => percentages[c] >= 0.08);
   const confidence = percentages[primary];

@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "calibrate": "node scripts/calibrate.mjs"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
