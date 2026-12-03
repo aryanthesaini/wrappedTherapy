@@ -39,8 +39,8 @@ export const SCORED = CONDITION_IDS.filter((c) => c !== 'niche');
  */
 // prettier-ignore
 export const BASELINE: Scores = {
-  depression: 0.131, bipolar: 0.158, anxiety: 0.082, social_anxiety: 0.052, ocd: 0.062, adhd: 0.093,
-  bpd: 0.121, schizophrenia: 0.046, insomnia: 0.094, seasonal: 0.066, narcissism: 0.094, niche: 1,
+  depression: 0.133, bipolar: 0.155, anxiety: 0.081, social_anxiety: 0.052, ocd: 0.061, adhd: 0.095,
+  bpd: 0.120, schizophrenia: 0.046, insomnia: 0.095, seasonal: 0.069, narcissism: 0.093, niche: 1,
 };
 
 /** Condition profile of a set of genres: the average of their weights. */
